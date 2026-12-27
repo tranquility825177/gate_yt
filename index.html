@@ -86,7 +86,7 @@ nav a[aria-current] small{color:var(--ontone)}
 <header>
 <h1 id="home" tabindex="0">Study Room</h1>
 <form id="add">
-<input id="url" placeholder="Paste a YouTube playlist or video link" required aria-label="YouTube link">
+<input id="url" placeholder="Paste a YouTube or course link" required aria-label="Course link">
 <input id="name" placeholder="Course name (optional)" aria-label="Course name">
 <button>Add</button>
 </form>
@@ -113,7 +113,12 @@ return list?{list,video}:video?{video}:null}catch(e){return null}}
 
 $('#add').onsubmit=async e=>{e.preventDefault();
 const p=parse($('#url').value);
-if(!p){$('#msg').textContent='That is not a YouTube playlist or video link.';return}
+if(!p){let u=null;try{u=new URL($('#url').value.trim())}catch(x){}
+if(u&&/^https?:$/.test(u.protocol)&&!/(^|\.)(youtube\.com|youtu\.be)$/.test(u.hostname)){
+if(courses.some(c=>c.link===u.href&&inSection(c))){$('#msg').textContent='You have already added this one.';return}
+courses.push({sec:section(),id:'link'+Date.now(),link:u.href,title:$('#name').value.trim()||u.hostname.replace(/^www\./,''),by:u.hostname,img:'',index:0,done:[]});
+save('courses',courses);e.target.reset();$('#msg').textContent='';home();return}}
+if(!p){$('#msg').textContent='Paste a full link starting with https://';return}
 const id=p.list||p.video;
 if(courses.some(c=>c.id===id&&inSection(c))){$('#msg').textContent='You have already added this one.';return}
 const sec=section();const name=$('#name').value.trim();e.target.reset();$('#msg').textContent='';
@@ -132,7 +137,7 @@ const last=shown.filter(c=>c.last).sort((a,b)=>b.last-a.last)[0];
 if(last)app.append(el('button',{className:'resume',textContent:'▶ Continue: '+last.title,onclick:()=>watch(last,true)}));
 const grid=el('div',{className:'grid'});
 shown.forEach(c=>{
-const t=el('div',{className:'thumb'},el('span',{textContent:c.isList?'Playlist':'Video'}));
+const t=el('div',{className:'thumb'},el('span',{textContent:c.link?'Website':c.isList?'Playlist':'Video'}));
 if(c.img)t.style.backgroundImage=`url("${c.img}")`;
 const prog=c.total?el('progress',{max:c.total,value:c.done.length,ariaLabel:'Lectures finished'}):'';
 const item=(text,fn)=>el('button',{textContent:text,onclick:()=>{fn();save('courses',courses);home()}});
@@ -143,13 +148,14 @@ item('Reset progress',()=>{if(confirm('Clear all ticks for this course?')){c.don
 ...Object.keys(SECTIONS).filter(k=>k!==section()).map(k=>item('Move to '+SECTIONS[k],()=>{if(courses.some(x=>x.id===c.id&&(x.sec||'gate')===k))alert('That page already has this course.');else c.sec=k})),
 item('Remove',()=>{if(confirm(`Remove "${c.title}"?`))courses=courses.filter(x=>x!==c)})));
 menu.ontoggle=()=>{if(menu.open)document.querySelectorAll('.menu[open]').forEach(m=>{if(m!==menu)m.open=false})};
-const full=el('button',{className:'full',textContent:c.isList?'View full playlist':'Open video',onclick:e=>{e.stopPropagation();watch(c,false)}});
+const full=el('button',{className:'full',textContent:c.link?'Open course website':c.isList?'View full playlist':'Open video',onclick:e=>{e.stopPropagation();watch(c,false)}});
 const card=el('div',{className:'card',tabIndex:0,onclick:()=>watch(c,true)},t,prog,el('div',{className:'title'},el('h3',{textContent:c.title}),menu),el('p',{textContent:[c.by,c.total?c.done.length+' of '+c.total+' finished':c.done.length?'Finished':''].filter(Boolean).join(', ')}),full);
 card.onkeydown=e=>{if(e.key==='Enter'&&e.target===card)watch(c,true)};
 grid.append(card)});
 app.append(grid)}
 
 function watch(c,auto){
+if(c.link){window.open(c.link,'_blank','noopener');return}
 if(!window.YT?.Player){$('#msg').textContent='The YouTube player is still loading. Check your internet and click again.';return}
 $('#msg').textContent='';cur=c;
 $('#app').innerHTML='<div class="watch"><div><div class="frame"><div id="yt"></div><div id="end">Lecture finished. Revise, then pick the next one.</div></div><h2 id="now"></h2><div class="bar"><button id="back">Back to courses</button><button id="prev">Previous</button><button id="next">Next</button></div></div><div id="list"></div></div>';
@@ -190,7 +196,7 @@ setInterval(()=>{if(cur&&player?.getPlayerState?.()===1){cur.time=Math.floor(pla
 
 $('#backup').onclick=()=>{const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(courses)],{type:'application/json'})),download:'study-room-backup.json'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 $('#restore').onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());
-if(!Array.isArray(data)||!data.every(c=>/^[\w-]+$/.test(c.id)&&Array.isArray(c.done)))throw 0;
+if(!Array.isArray(data)||!data.every(c=>/^[\w-]+$/.test(c.id)&&Array.isArray(c.done)&&(!c.link||/^https?:/.test(c.link))))throw 0;
 data.forEach(n=>{if(!courses.some(c=>c.id===n.id&&(c.sec||'gate')===(n.sec||'gate')))courses.push(n)});
 save('courses',courses);$('#msg').textContent='';home()}catch(x){$('#msg').textContent='That file is not a Study Room backup.'}e.target.value=''};
 
