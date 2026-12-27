@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Study Room</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--fg:#0f0f0f;--mute:#606060;--soft:#f2f2f2;--line:#e5e5e5;--red:#e00}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f0f0f;--fg:#f1f1f1;--mute:#aaa;--soft:#272727;--line:#303030;--red:#f44}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 Roboto,Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:10px 20px;border-bottom:1px solid var(--line);min-height:65px}
+h1{font-size:20px;letter-spacing:-.5px;margin:0;width:180px;cursor:pointer}
+h1::before{content:"▶";color:#fff;background:var(--red);border-radius:7px;font-size:11px;padding:4px 9px;margin-right:6px;vertical-align:2px}
+input,button,.file{font:inherit;color:var(--fg);background:var(--soft);border:1px solid transparent;border-radius:20px;padding:9px 16px;cursor:pointer}
+input{background:var(--bg);border-color:var(--line);cursor:text}
+button:hover,.file:hover,nav a:hover{filter:brightness(.93)}
+:focus-visible{outline:2px solid #3ea6ff}
+form{display:flex;gap:8px;flex:1;justify-content:center;flex-wrap:wrap}
+#url{flex:1;max-width:520px;min-width:200px}
+form button,.resume{background:var(--fg);color:var(--bg);font-weight:700}
+nav{position:fixed;top:65px;bottom:0;left:0;width:200px;padding:12px;display:flex;flex-direction:column;gap:4px;background:var(--bg)}
+nav a{color:var(--fg);text-decoration:none;padding:10px 14px;border-radius:10px}
+nav a[aria-current]{background:var(--soft);font-weight:700}
+#backup{margin-top:auto}
+#backup,.file{font-size:13px;text-align:center}
+main{margin-left:200px;padding:20px 24px}
+#msg{margin-left:200px;padding:0 24px;color:var(--red)}
+.resume{margin-bottom:20px;max-width:100%;text-align:left}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:36px 16px}
+.card{cursor:pointer}
+.thumb{position:relative;margin-top:8px;aspect-ratio:16/9;border-radius:12px;background:var(--soft) center/cover}
+.thumb::before{content:"";position:absolute;left:14px;right:14px;top:-7px;height:5px;border-radius:8px 8px 0 0;background:var(--mute);opacity:.45}
+.thumb span{position:absolute;right:8px;bottom:8px;background:#000c;color:#fff;border-radius:4px;padding:2px 6px;font-size:12px}
+.card:hover .thumb{filter:brightness(1.1)}
+progress{width:100%;height:4px;accent-color:var(--red)}
+.card h3{font-size:16px;margin:8px 0 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card p{color:var(--mute);margin:0 0 8px}
+.card button{font-size:12px;padding:4px 12px}
+.empty{text-align:center;color:var(--mute);margin:15vh auto;max-width:400px;font-size:16px}
+body:has(.watch) nav,body:has(.watch) #add{display:none}
+body:has(.watch) main,body:has(.watch) #msg{margin-left:0}
+.watch{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:24px;max-width:1600px;margin:auto}
+.frame{aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;position:relative}
+.frame iframe{width:100%;height:100%;border:0}
+#end{position:absolute;inset:0;background:#000;color:#fff;display:none;place-items:center;text-align:center;padding:16px}
+#now{font-size:20px;margin:14px 0 0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#list{border:1px solid var(--line);border-radius:12px;padding:8px;max-height:80vh;overflow:auto;align-self:start}
+.row{display:flex;gap:8px;width:100%;text-align:left;background:none;border-radius:8px;padding:6px;align-items:center}
+.row img{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:8px}
+.row span{flex:1}
+.row b{color:#2ba640}
+.row.on{background:var(--soft)}
+@media(max-width:850px){header{position:static;padding:12px}h1{width:100%}#name,form button{flex:1}
+nav{top:auto;width:auto;right:0;z-index:6;flex-direction:row;justify-content:space-around;padding:8px;border-top:1px solid var(--line)}
+nav a,#backup,.file{padding:8px;font-size:12px;margin:0;border-radius:10px}
+main{margin:0;padding:14px 12px 80px}#msg{margin:0;padding:0 12px}.watch{grid-template-columns:1fr}}
+nav a{display:flex;align-items:center;gap:14px}
+nav a i{font-style:normal;font-size:18px}
+nav a small{margin-left:auto;color:var(--mute)}
+nav a[aria-current]{box-shadow:inset 3px 0 var(--red)}
+.title{display:flex;gap:4px;align-items:flex-start}
+.title h3{flex:1}
+.menu{position:relative;margin-top:6px}
+.menu summary{list-style:none;cursor:pointer;font-size:20px;padding:0 10px;border-radius:50%}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary:hover{background:var(--soft)}
+.menu div{position:absolute;right:0;top:30px;z-index:4;width:210px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 0;box-shadow:0 4px 20px #0004}
+.card .menu div button{display:block;width:100%;text-align:left;background:var(--bg);border-radius:0;padding:10px 16px;font-size:14px}
+.card .full{background:none;padding:0;border:0;color:var(--mute);font-weight:700;font-size:13px}
+.card .full:hover{color:var(--fg)}
+@media(max-width:850px){nav a{flex-direction:column;gap:2px}nav a small{display:none}nav a[aria-current]{box-shadow:none}}
+:root{--tone:#d3e3fd;--ontone:#041e49}
+@media(prefers-color-scheme:dark){:root{--tone:#004a77;--ontone:#c2e7ff}}
+nav a i{display:grid;place-items:center;width:56px;height:32px;border-radius:16px}
+nav a svg{width:24px;height:24px;fill:currentColor}
+nav a{border-radius:28px;padding:8px 12px 8px 4px}
+nav a[aria-current]{background:var(--tone);color:var(--ontone);box-shadow:none}
+nav a[aria-current] small{color:var(--ontone)}
+@media(max-width:850px){nav a{padding:4px;gap:4px}nav a i{width:64px}nav a[aria-current]{background:none;color:var(--fg)}nav a[aria-current] i{background:var(--tone);color:var(--ontone)}}
+</style>
+</head>
+<body>
+<header>
+<h1 id="home" tabindex="0">Study Room</h1>
+<form id="add">
+<input id="url" placeholder="Paste a YouTube playlist or video link" required aria-label="YouTube link">
+<input id="name" placeholder="Course name (optional)" aria-label="Course name">
+<button>Add</button>
+</form>
+<nav id="nav"><a href="#gate"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 13.2v4L12 21l7-3.8v-4L12 17zM12 3 1 9l11 6 9-4.9V17h2V9z"/></svg></i><span>GATE</span><small></small></a><a href="#placement"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6h-4V4l-2-2h-4L8 4v2H4L2 8v11l2 2h16l2-2V8zm-6 0h-4V4h4z"/></svg></i><span>Placement</span><small></small></a><a href="#skills"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 21h6v-1H9zm0 1h6c0 1-1 1-1 1h-4s-1 0-1-1zm3-21a7 7 0 0 0-4 12.700V17h8v-3.300A7 7 0 0 0 12 1z"/></svg></i><span>Extra skills</span><small></small></a><button id="backup">Download backup</button><label class="file">Restore backup<input id="restore" type="file" accept=".json" hidden></label></nav>
+</header>
+<div id="msg" role="status"></div>
+<main id="app"></main>
+<script>
+const $=s=>document.querySelector(s);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){$('#msg').textContent='Your browser is blocking storage, so changes will not be saved.'}};
+let courses=load('courses',[]),titles=load('titles',{}),player=null,cur=null;
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+const SECTIONS={gate:'GATE',placement:'Placement',skills:'Extra skills'};
+const section=()=>SECTIONS[location.hash.slice(1)]?location.hash.slice(1):'gate';
+const inSection=c=>(c.sec||'gate')===section();
+const thumb=id=>`https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+async function info(link){try{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent(link));return r.ok?await r.json():null}catch(e){return null}}
+function parse(text){try{const u=new URL(text.trim());const h=u.hostname.replace(/^(www|m)\./,'');
+if(h!=='youtube.com'&&h!=='youtu.be')return null;
+const list=u.searchParams.get('list');
+const video=h==='youtu.be'?u.pathname.slice(1):u.searchParams.get('v')||(u.pathname.match(/\/(live|shorts|embed)\/([\w-]{11})/)||[])[2];
+return list?{list,video}:video?{video}:null}catch(e){return null}}
+
+$('#add').onsubmit=async e=>{e.preventDefault();
+const p=parse($('#url').value);
+if(!p){$('#msg').textContent='That is not a YouTube playlist or video link.';return}
+const id=p.list||p.video;
+if(courses.some(c=>c.id===id&&inSection(c))){$('#msg').textContent='You have already added this one.';return}
+const sec=section();const name=$('#name').value.trim();e.target.reset();$('#msg').textContent='';
+const d=await info(p.list?'https://www.youtube.com/playlist?list='+p.list:'https://youtu.be/'+p.video);
+courses.push({sec,id,isList:!!p.list,title:name||d?.title||'Untitled course',by:d?.author_name||'',img:d?.thumbnail_url||(p.video?thumb(p.video):''),index:0,done:[]});
+save('courses',courses);home()};
+
+function home(){
+if(player){player.destroy();player=null}cur=null;
+const app=$('#app');app.textContent='';
+document.querySelectorAll('#nav a').forEach(a=>a.hash==='#'+section()?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+const shown=courses.filter(inSection);
+document.querySelectorAll('#nav a').forEach(a=>a.querySelector('small').textContent=courses.filter(c=>(c.sec||'gate')===a.hash.slice(1)).length);
+if(!shown.length){app.append(el('p',{className:'empty',textContent:'No courses yet. Paste a playlist link above and press Add to put it on the '+SECTIONS[section()]+' page.'}));return}
+const last=shown.filter(c=>c.last).sort((a,b)=>b.last-a.last)[0];
+if(last)app.append(el('button',{className:'resume',textContent:'▶ Continue: '+last.title,onclick:()=>watch(last,true)}));
+const grid=el('div',{className:'grid'});
+shown.forEach(c=>{
+const t=el('div',{className:'thumb'},el('span',{textContent:c.isList?'Playlist':'Video'}));
+if(c.img)t.style.backgroundImage=`url("${c.img}")`;
+const prog=c.total?el('progress',{max:c.total,value:c.done.length,ariaLabel:'Lectures finished'}):'';
+const item=(text,fn)=>el('button',{textContent:text,onclick:()=>{fn();save('courses',courses);home()}});
+const menu=el('details',{className:'menu',onclick:e=>e.stopPropagation()},el('summary',{textContent:'⋮',ariaLabel:'Options for '+c.title}),el('div',{},
+item('Rename',()=>{const n=prompt('New course name',c.title);if(n?.trim())c.title=n.trim()}),
+item('Start from beginning',()=>{c.index=0;c.time=0}),
+item('Reset progress',()=>{if(confirm('Clear all ticks for this course?')){c.done=[];c.index=0;c.time=0}}),
+...Object.keys(SECTIONS).filter(k=>k!==section()).map(k=>item('Move to '+SECTIONS[k],()=>{if(courses.some(x=>x.id===c.id&&(x.sec||'gate')===k))alert('That page already has this course.');else c.sec=k})),
+item('Remove',()=>{if(confirm(`Remove "${c.title}"?`))courses=courses.filter(x=>x!==c)})));
+menu.ontoggle=()=>{if(menu.open)document.querySelectorAll('.menu[open]').forEach(m=>{if(m!==menu)m.open=false})};
+const full=el('button',{className:'full',textContent:c.isList?'View full playlist':'Open video',onclick:e=>{e.stopPropagation();watch(c,false)}});
+const card=el('div',{className:'card',tabIndex:0,onclick:()=>watch(c,true)},t,prog,el('div',{className:'title'},el('h3',{textContent:c.title}),menu),el('p',{textContent:[c.by,c.total?c.done.length+' of '+c.total+' finished':c.done.length?'Finished':''].filter(Boolean).join(', ')}),full);
+card.onkeydown=e=>{if(e.key==='Enter'&&e.target===card)watch(c,true)};
+grid.append(card)});
+app.append(grid)}
+
+function watch(c,auto){
+if(!window.YT?.Player){$('#msg').textContent='The YouTube player is still loading. Check your internet and click again.';return}
+$('#msg').textContent='';cur=c;
+$('#app').innerHTML='<div class="watch"><div><div class="frame"><div id="yt"></div><div id="end">Lecture finished. Revise, then pick the next one.</div></div><h2 id="now"></h2><div class="bar"><button id="back">Back to courses</button><button id="prev">Previous</button><button id="next">Next</button></div></div><div id="list"></div></div>';
+$('#back').onclick=home;
+$('#prev').onclick=()=>player.previousVideo?.();
+$('#next').onclick=()=>player.nextVideo?.();
+if(!c.isList)$('#prev').hidden=$('#next').hidden=true;
+let built=false,pending=c.time||0;const startIndex=c.index;c.last=Date.now();save('courses',courses);
+player=new YT.Player('yt',{width:'100%',height:'100%',videoId:c.isList?undefined:c.id,
+playerVars:{autoplay:auto?1:0,rel:0,playsinline:1,...(c.isList?{listType:'playlist',list:c.id,index:c.index}:{})},
+events:{
+onStateChange:e=>{
+const ids=c.isList?player.getPlaylist()||[]:[c.id];
+const i=c.isList?player.getPlaylistIndex():0,v=ids[i];
+if(!built&&ids.length){built=true;buildList(c,ids)}
+if(!v)return;
+if(c.index!==i)c.time=0;
+c.index=i;c.total=ids.length;
+if(e.data===1&&pending){if(i===startIndex&&pending>5)player.seekTo(pending,true);pending=0}
+if(e.data===0)c.time=0;
+if(!c.img){c.img=thumb(v)}
+if(e.data===0&&!c.done.includes(v))c.done.push(v);
+save('courses',courses);
+$('#end').style.display=e.data===0&&i===ids.length-1?'grid':'none';
+$('#now').textContent=player.getVideoData().title;
+document.querySelectorAll('.row').forEach((r,n)=>{r.classList.toggle('on',n===i);r.querySelector('b').textContent=c.done.includes(ids[n])?'✓':''})},
+onError:()=>{$('#msg').textContent='This video cannot play here. It may be private or have embedding turned off. If every video fails, host the page online (do not open it as a local file).'}}})}
+
+setInterval(()=>{if(cur&&player?.getPlayerState?.()===1){cur.time=Math.floor(player.getCurrentTime());save('courses',courses)}},5000);
+
+$('#backup').onclick=()=>{const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(courses)],{type:'application/json'})),download:'study-room-backup.json'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('#restore').onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());
+if(!Array.isArray(data)||!data.every(c=>/^[\w-]+$/.test(c.id)&&Array.isArray(c.done)))throw 0;
+data.forEach(n=>{if(!courses.some(c=>c.id===n.id&&(c.sec||'gate')===(n.sec||'gate')))courses.push(n)});
+save('courses',courses);$('#msg').textContent='';home()}catch(x){$('#msg').textContent='That file is not a Study Room backup.'}e.target.value=''};
+
+async function buildList(c,ids){
+const list=$('#list');
+const labels=ids.map((v,n)=>{
+const label=el('span',{textContent:titles[v]||'Lecture '+(n+1)});
+list.append(el('button',{className:'row',onclick:()=>c.isList?player.playVideoAt(n):player.playVideo()},el('img',{src:thumb(v),alt:'',loading:'lazy'}),label,el('b',{textContent:c.done.includes(v)?'✓':''})));
+return label});
+list.children[c.index]?.classList.add('on');
+for(let n=0;n<ids.length&&cur===c;n++){
+if(titles[ids[n]])continue;
+const d=await info('https://youtu.be/'+ids[n]);
+if(d){titles[ids[n]]=d.title;labels[n].textContent=d.title;save('titles',titles)}}}
+
+document.addEventListener('click',e=>{if(!e.target.closest('.menu'))document.querySelectorAll('.menu[open]').forEach(m=>m.open=false)});
+$('#home').onclick=home;
+$('#home').onkeydown=e=>{if(e.key==='Enter')home()};
+window.onhashchange=()=>{$('#msg').textContent='';home()};
+home();
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
